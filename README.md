@@ -1,36 +1,30 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Gestão Financeira
 
-## Getting Started
+Orçamento e projeção de 12 meses das finanças da casa. Requisitos em [PRD.md](PRD.md) e modelo de dados em [docs/modelo-de-dados.md](docs/modelo-de-dados.md).
 
-First, run the development server:
+## Rodar localmente
+
+Pré-requisitos: Node 22+, pnpm e um Docker rodando (OrbStack ou Docker Desktop).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+pnpm db:start        # sobe o Supabase local (migrations + categorias padrão)
+cp .env.example .env.local   # preencha a chave publishable que o db:start imprime
+pnpm dev             # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Login local: `casa@local.dev` / `senha-local` (criado pelo `supabase/seed.sql`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Comando | O que faz |
+|---|---|
+| `pnpm test` | testes das regras (`src/dominio`) e do esquema SQL (PGlite, sem Docker) |
+| `pnpm db:reset` | recria o banco local do zero: migrations + seed |
+| `pnpm db:types` | regenera `src/lib/database.types.ts` depois de mudar o esquema |
+| `pnpm exec supabase migration new <nome>` | nova migration |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Organização
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `src/dominio/` — regras puras, sem banco: faturas, parcelas, recorrências, saldos, projeção
+- `src/lib/dados.ts` — leitura do banco e sincronização dos previstos dos fixos
+- `src/app/(app)/acoes.ts` — gravações (Server Actions)
+- `supabase/migrations/` — esquema; `supabase/seed.sql` — categorias padrão e usuário local

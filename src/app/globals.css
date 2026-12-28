@@ -1,26 +1,115 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+ * Design system baseado no painel Estartando Devs (estartando-devs/Admin):
+ * escuro por padrão, verde-água como marca, roxo como acento, Open Sans no
+ * texto e Ubuntu nos títulos, cartões arredondados com borda sutil.
+ * As cores vêm de variáveis: o tema claro e o escuro trocam só os valores.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
 
-@theme inline {
-  --color-background: var(--background);
+@theme {
+  --color-brand-teal: #00bfa6;
+  --color-brand-purple: #6c63ff;
+  --color-on-brand: #04201b;
+
+  --color-surface-dark: var(--surface-dark);
+  --color-surface-container: var(--surface-container);
+  --color-surface-variant: var(--surface-variant);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border-subtle: var(--border-subtle);
+
+  /* campos de formulário */
+  --color-campo: var(--campo);
+  --color-borda-campo: var(--borda-campo);
+
+  /* texto de destaque (links, valores da marca) com contraste nos dois temas */
+  --color-destaque: var(--destaque);
+
+  /* estados */
+  --color-positivo: var(--positivo);
+  --color-negativo: var(--negativo);
+  --color-alerta: var(--alerta);
+  --color-info: var(--info);
+
+  /* gráfico */
+  --color-grafico-positivo: var(--grafico-positivo);
+  --color-grafico-negativo: var(--grafico-negativo);
+  --color-grafico-grade: var(--grafico-grade);
+  --color-grafico-base: var(--grafico-base);
+
+  --font-sans: var(--font-open-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-ubuntu), var(--font-open-sans), sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  color-scheme: light;
+  --surface-dark: #f8fafc;
+  --surface-container: #ffffff;
+  --surface-variant: #f1f5f9;
+  --foreground: #0f172a;
+  --muted-foreground: #64748b;
+  --border-subtle: rgba(0, 0, 0, 0.08);
+  --campo: #ffffff;
+  --borda-campo: rgba(0, 0, 0, 0.15);
+  --destaque: #00806f;
+  --positivo: #047857;
+  --negativo: #b91c1c;
+  --alerta: #b45309;
+  --info: #0369a1;
+  --grafico-positivo: #00806f;
+  --grafico-negativo: #c2410c;
+  --grafico-grade: #e2e8f0;
+  --grafico-base: #94a3b8;
+}
+
+.dark {
+  color-scheme: dark;
+  --surface-dark: #121413;
+  --surface-container: #1e201f;
+  --surface-variant: #343534;
+  --foreground: #ffffff;
+  --muted-foreground: rgba(255, 255, 255, 0.6);
+  --border-subtle: rgba(255, 255, 255, 0.07);
+  --campo: rgba(0, 0, 0, 0.2);
+  --borda-campo: rgba(255, 255, 255, 0.1);
+  --destaque: #00bfa6;
+  --positivo: #34d399;
+  --negativo: #f87171;
+  --alerta: #fbbf24;
+  --info: #38bdf8;
+  --grafico-positivo: #00bfa6;
+  --grafico-negativo: #fb923c;
+  --grafico-grade: rgba(255, 255, 255, 0.08);
+  --grafico-base: rgba(255, 255, 255, 0.35);
+}
+
+@layer base {
+  * {
+    @apply border-border-subtle;
+  }
+
+  body {
+    @apply bg-surface-dark text-foreground font-sans antialiased;
+  }
+
+  /* cabeçalho de tabela no padrão do design system */
+  thead th {
+    @apply pb-2 text-[11px] font-bold uppercase tracking-widest text-muted-foreground;
+  }
+
+  details > summary {
+    @apply cursor-pointer select-none;
+  }
+
+  /* lista aberta dos <select> nativos acompanha o tema */
+  option,
+  optgroup {
+    @apply bg-surface-container text-foreground;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.num {
+  font-variant-numeric: tabular-nums;
 }
