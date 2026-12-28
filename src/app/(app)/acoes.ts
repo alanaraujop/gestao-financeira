@@ -305,9 +305,11 @@ export async function definirOrcamento(_: EstadoAcao, dados: FormData) {
 // Itens do orçamento (categorias de primeiro nível)
 // ---------------------------------------------------------------------------
 
-function tipoItem(dados: FormData): "despesa" | "investimento" {
-  const t = texto(dados, "tipo");
-  if (t !== "despesa" && t !== "investimento") throw new ErroValidacao("Tipo inválido.");
+type TipoItem = "despesa" | "investimento" | "receita";
+
+function tipoItem<T extends TipoItem>(dados: FormData, permitidos: readonly T[]): T {
+  const t = texto(dados, "tipo") as T;
+  if (!permitidos.includes(t)) throw new ErroValidacao("Tipo inválido.");
   return t;
 }
 
@@ -322,7 +324,7 @@ export async function criarCategoria(_: EstadoAcao, dados: FormData) {
   return executar(async () => {
     const db = await supabaseServidor();
     const nome = texto(dados, "nome");
-    const tipo = tipoItem(dados);
+    const tipo = tipoItem(dados, ["despesa", "investimento", "receita"] as const);
     const { data: existente } = await db.from("categorias").select("id, ativa").is("pai_id", null).eq("nome", nome).maybeSingle();
     let id: string;
     if (existente) {
@@ -341,7 +343,8 @@ export async function criarCategoria(_: EstadoAcao, dados: FormData) {
       checar(error);
       id = nova!.id;
     }
-    if (String(dados.get("valor") ?? "").trim()) {
+    // receita não tem orçamento (orçamento é limite de gasto)
+    if (tipo !== "receita" && String(dados.get("valor") ?? "").trim()) {
       checar(
         (await db.from("orcamentos").upsert(
           { categoria_id: id, a_partir_de: mesCampo(dados, "a_partir_de"), valor_centavos: reais(dados, "valor", { positivo: false }) },
@@ -357,7 +360,9 @@ export async function editarCategoria(_: EstadoAcao, dados: FormData) {
     const db = await supabaseServidor();
     const cat = await categoriaEditavel(db, texto(dados, "categoria_id"));
     const nome = texto(dados, "nome");
-    const { error } = await db.from("categorias").update({ nome, tipo: tipoItem(dados) }).eq("id", cat.id);
+    // receita continua receita; despesa e investimento podem trocar entre si
+    const tipo = cat.tipo === "receita" ? "receita" : tipoItem(dados, ["despesa", "investimento"] as const);
+    const { error } = await db.from("categorias").update({ nome, tipo }).eq("id", cat.id);
     if (error?.code === "23505") throw new ErroValidacao(`Já existe um item chamado "${nome}".`);
     checar(error);
   });
